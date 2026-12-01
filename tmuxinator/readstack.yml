@@ -3,7 +3,7 @@ root: ~/Sites/readstack
 startup_window: nvim
 
 windows:
-  - nvim: nvim
+  - code: nvim
   - zsh:
       layout: even-horizontal
       panes:
@@ -17,11 +17,7 @@ windows:
         - XDEBUG_MODE=debug XDEBUG_TRIGGER=1 php artisan serve
         - pnpm run dev
         - pnpm run stripe-webhook
-  - parser:
+  - parser-service:
       root: ~/Sites/readstack/parser-service
       panes:
         - pnpm run dev:debug
-  - ai:
-      root: ~/Sites/readstack/web
-      panes:
-        - claude
