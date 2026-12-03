@@ -1,9 +1,13 @@
 name: readstack
 root: ~/Sites/readstack
-startup_window: nvim
+startup_window: web
 
 windows:
-  - code: nvim
+  - web: nvim
+  - parser:
+      root: ~/Sites/readstack-parser
+      panes:
+        - nvim
   - zsh:
       layout: even-horizontal
       panes:
