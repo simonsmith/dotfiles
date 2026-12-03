@@ -1,12 +1,15 @@
 #!/bin/sh
-# size a main-vertical (nvim | agent) window so the agent pane matches one
+# size a main-vertical (nvim | agents) window so the agent column matches one
 # nvim split, picking the split count from the window width.
+# with two agent panes, the top one gets top_height of the column.
 # only acts on windows tagged with: tmux set -w @agent_layout 1
 #
 # usage: tmux-agent-fit <window-id>
 
 # approx columns per nvim split / agent pane
 col_width=90
+# share of the agent column for the top agent pane
+top_height=65%
 
 win=${1:?usage: tmux-agent-fit <window-id>}
 
@@ -19,3 +22,9 @@ cols=$((width / col_width))
 
 tmux set -w -t "$win" main-pane-width "$((100 * (cols - 1) / cols))%"
 tmux select-layout -t "$win" main-vertical
+
+# main-vertical stacks the agent panes evenly; give the top one more room
+if [ "$(tmux display -p -t "$win" '#{window_panes}')" -eq 3 ]; then
+  top=$(tmux list-panes -t "$win" -F '#{pane_id}' | sed -n 2p)
+  tmux resize-pane -t "$top" -y "$top_height"
+fi
