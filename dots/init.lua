@@ -1674,7 +1674,7 @@ local function show_documentation()
   if vim.bo.filetype == "vim" then
     vim.cmd("help " .. vim.fn.expand("<cword>"))
   else
-    vim.fn.CocAction("doHover")
+    vim.fn.CocActionAsync("doHover")
   end
 end
 wk.add({
