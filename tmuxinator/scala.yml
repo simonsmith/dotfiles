@@ -4,6 +4,10 @@ startup_window: nvim
 
 windows:
   - nvim: nvim
-  - ai: claude
+  - ai:
+      layout: main-vertical
+      panes:
+        -
+        - claude
   - process:
-    -
+      -
