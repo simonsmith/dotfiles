@@ -80,9 +80,9 @@ wt sync [branch]               # Fetch origin default branch and rebase
 Each worktree gets its own dedicated tmux session named `wt-<repo>_<branch>` with 3 windows:
 
 **Windows:**
-- Window 0: `edit` - Your editor (neovim)
-- Window 1: `term` - Terminal for commands, tests, etc.
-- Window 2: `ai` - AI assistant
+- Window 0: `nvim` - Your editor (neovim)
+- Window 1: `ai` - AI assistant
+- Window 2: `process` - Terminal for servers, tests, etc.
 
 ## Customization
 
@@ -90,6 +90,6 @@ Environment variables to customize tmux windows:
 
 ```bash
 export WT_EDITOR="nvim"                                     # Default editor
-export WT_ASSISTANT="claude --dangerously-skip-permissions" # AI assistant
-export WT_TERMINAL_CMD=""                                   # Command to run in term window
+export WT_ASSISTANT="claude"                                 # AI assistant
+export WT_TERMINAL_CMD=""                                   # Command to run in process window
 ```

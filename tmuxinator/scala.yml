@@ -1,0 +1,9 @@
+name: scala
+root: ~/blink/scala-messaging
+startup_window: nvim
+
+windows:
+  - nvim: nvim
+  - ai: claude
+  - process:
+    -

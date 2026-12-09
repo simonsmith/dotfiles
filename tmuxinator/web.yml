@@ -1,0 +1,13 @@
+name: web
+root: ~/blink/web
+startup_window: nvim
+
+windows:
+  - nvim: nvim
+  - ai: claude
+  - process:
+      layout: main-vertical
+      panes:
+        - p proxy --backend staging
+        -
+        -
