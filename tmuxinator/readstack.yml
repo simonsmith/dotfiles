@@ -8,11 +8,8 @@ windows:
       root: ~/Sites/readstack-parser
       panes:
         - nvim
-  - zsh:
-      layout: even-horizontal
-      panes:
-        - gs
-        - watch-deploy
+  - git:
+      -
   - laravel:
       root: ~/Sites/readstack/web
       layout: tiled
@@ -25,3 +22,4 @@ windows:
       root: ~/Sites/readstack/parser-service
       panes:
         - pnpm run dev:debug
+  - deploy-status: watch-deploy
