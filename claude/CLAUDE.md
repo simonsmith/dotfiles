@@ -5,6 +5,7 @@
 - Plain language; define technical terms when needed.
 - No em dashes or exclamation marks in prose (they read as AI-generated). Keep them in quotes and syntax.
 - Comments: match the file's existing style; default to lowercase.
+- Commits: short subject (about 50 characters); put any extra context in a terse body.
 
 ## Conversation
 - Discuss technical topics in prose. Don't show code, diffs, snippets or pseudo-code in replies unless I ask.
