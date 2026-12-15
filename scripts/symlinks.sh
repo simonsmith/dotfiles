@@ -64,6 +64,14 @@ mkdir "$HOME/.ssh"
 mkdir "$HOME/.vscode"
 [ ! -e "$HOME/.vscode/init.vim" ] && ln -sfv $(grealpath vscode.vim) "$HOME/.vscode/init.vim"
 
+mkdir -p "$HOME/.claude/skills"
+[ ! -e "$HOME/.claude/CLAUDE.md" ] && ln -sfv $(grealpath ../claude/CLAUDE.md) "$HOME/.claude/CLAUDE.md"
+[ ! -e "$HOME/.claude/statusline-command.sh" ] && ln -sfv $(grealpath ../claude/statusline-command.sh) "$HOME/.claude/statusline-command.sh"
+# link each skill on its own so claude.ai synced skills stay out of the repo
+for skill in ../claude/skills/*; do
+  [ ! -e "$HOME/.claude/skills/$(basename $skill)" ] && ln -sfv $(grealpath $skill) "$HOME/.claude/skills/$(basename $skill)"
+done
+
 # just copy this so it can be changed per mac
 cp ./alacritty.toml "$HOME/.alacritty.toml"
 
