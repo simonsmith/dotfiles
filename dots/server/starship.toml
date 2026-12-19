@@ -1,0 +1,43 @@
+# starship prompt for servers
+# copy to ~/.config/starship.toml; trimmed from ../starship.toml
+
+format = """
+$username\
+$hostname\
+$directory\
+$git_branch\
+$git_commit\
+$git_state\
+$git_status\
+$nodejs\
+$php\
+$cmd_duration\
+$line_break\
+$status\
+$character"""
+
+# always show the host so the server is obvious
+[hostname]
+ssh_only = false
+format = "[$hostname]($style) "
+style = "bold red"
+
+[git_status]
+ahead = "⇡${count}"
+diverged = "⇕⇡${ahead_count}⇣${behind_count}"
+behind = "⇣${count}"
+stashed = ""
+
+[git_branch]
+format = "[git:\\($branch\\)]($style) "
+
+[cmd_duration]
+min_time = 5_000
+
+[nodejs]
+format = "[node:\\($version\\)](bold green) "
+version_format = "${raw}"
+
+[php]
+format = "[php:\\($version\\)]($style) "
+version_format = "${raw}"

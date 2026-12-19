@@ -1,0 +1,33 @@
+# aliases and prompt for ubuntu servers (bash)
+# copy to ~/.bash_aliases; ubuntu's ~/.bashrc sources it in interactive shells
+
+# navigation
+alias -- -="cd -"
+alias h="history"
+alias reload="exec \$SHELL -l"
+
+# eza (apt: eza)
+alias l="eza -lbha --git --group-directories-first"
+alias t="eza -lbhaT"
+alias t1="eza -lbhaT -L 1"
+alias t2="eza -lbhaT -L 2"
+
+# ubuntu installs bat as batcat
+alias bat="batcat"
+
+# gzip-enabled curl
+alias gurl='curl --compressed'
+
+# laravel: run logs from the app folder (the one with artisan)
+alias part='php artisan'
+alias logs='tail -f "$(ls -1t storage/logs/*.log | head -1)"'
+alias sv="sudo supervisorctl status"
+
+# fzf key bindings: ctrl-r history, ctrl-t files (apt: fzf)
+command -v fzf > /dev/null && eval "$(fzf --bash)"
+
+# prompt (apt: starship), config in ~/.config/starship.toml
+command -v starship > /dev/null && eval "$(starship init bash)"
+
+# aliases for this server only, kept on the server
+[ -f ~/.bash_aliases.local ] && . ~/.bash_aliases.local
