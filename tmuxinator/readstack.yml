@@ -9,7 +9,10 @@ windows:
       panes:
         - nvim
   - git:
-      -
+      layout: even-horizontal
+      panes:
+        - cd web
+        - cd ~/Sites/readstack-parser
   - laravel:
       root: ~/Sites/readstack/web
       layout: tiled
@@ -18,8 +21,8 @@ windows:
         - XDEBUG_MODE=debug XDEBUG_TRIGGER=1 php artisan serve
         - pnpm run dev
         - pnpm run stripe-webhook
-  - parser-service:
+  - service:
       root: ~/Sites/readstack/parser-service
       panes:
         - pnpm run dev:debug
-  - deploy-status: watch-deploy
+  - deploy: watch-deploy
