@@ -52,7 +52,7 @@ set_size() {
 case "$1" in
   home-laptop)
     set_font "JetBrainsMono Nerd Font" "SemiBold" "Italic" "Bold"
-    set_offset 0 1
+    set_offset -1 1
     set_size 16
     ;;
   home-desktop)
