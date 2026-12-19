@@ -19,7 +19,7 @@
 - Investigation, review and reporting are read-only unless changes are explicitly requested.
 - Make the smallest correct change. Follow existing names, APIs, structure and patterns.
 - No unrelated refactors, cleanup, dependency, config, lockfile, generated-file, fixture or snapshot changes. Report unrelated problems instead of fixing them.
-- Add or update tests for the behavior you change; don't touch unrelated tests.
+- Update tests the change breaks; add new tests only where the project's rules allow. Don't touch unrelated tests.
 - If ambiguity doesn't materially change the result, take the narrowest reading. Otherwise ask.
 
 ## Evidence
