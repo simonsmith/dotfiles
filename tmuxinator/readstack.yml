@@ -25,4 +25,4 @@ windows:
       root: ~/Sites/readstack/parser-service
       panes:
         - pnpm run dev:debug
-  - deploy: watch-deploy
+  - ci: watch-deploy
