@@ -14,6 +14,9 @@ alias k="kubectl"
 alias cat="bat"
 alias rm="trash"
 
+# mise puts node's global npm bin first on PATH, so point at the native install
+alias claude="$HOME/.local/bin/claude"
+
 # yarn
 alias y='yarn'
 alias ya='yarn add'
