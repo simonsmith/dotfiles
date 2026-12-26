@@ -23,11 +23,14 @@ says otherwise.
 1. If the user shares an existing story to revise, review it first: say
    whether it is worth doing and what is wrong with the write-up. Then give the
    revised version.
-2. Draft the story in the format below and show it as a raw Markdown code
+2. Read the story's epic, if it has one, and the related code.
+3. Load the `write` skill and follow its wording rules and story word limit.
+   The format below decides the structure.
+4. Draft the story in the format below and show it as a raw Markdown code
    block, so the user can paste it.
-3. Create or update the story only after the user approves, unless they said
+5. Create or update the story only after the user approves, unless they said
    to skip review.
-4. Read the story back with `short story <id>` to check it.
+6. Read the story back with `short story <id>` to check it.
 
 ### Format
 
@@ -51,8 +54,14 @@ what runs before and after it.
 ### Acceptance criteria
 
 - What a reviewer would check
+
+### Not in scope
+
+- Related work this story leaves out
 ```
 
+- Drop "Not in scope" when there is nothing a reader would wrongly assume is
+  included.
 - Steps say what to decide or check, not how to write it. No variable names,
   ref names or Tailwind classes. Existing functions, composables and library
   names are fine as pointers.
@@ -65,6 +74,14 @@ what runs before and after it.
 - Keep regex lists or type definitions only when the exact shape is the point.
 - Short, direct sentences. No jargon such as "graceful fallback" or "escape
   hatch".
+- Shortcut turns a bare `#123` into a link to the story with that number. Write
+  a pull request as a full Markdown link: `[<repo>#<number>](<url>)`.
+
+## Writing an epic
+
+Give the problem, the goal and the decisions already made. Do not list the
+epic's stories or their status, because Shortcut already shows them. Draft,
+approve and read back an epic the same way as a story.
 
 ## Columns
 
@@ -88,11 +105,18 @@ Run `short workflows` if an id stops working.
 
 ## Commands
 
-- Create: `short create --title "..." --state <id> --type bug|feature|chore --description "$desc"`.
-  Put a multi-line description in a variable with a heredoc first, so the
-  Markdown keeps its line breaks. `short create -I` prints nothing on success,
-  so check with a search.
-- Read or update: `short story <id>`. Open in the browser with `--open`.
+Write descriptions and comments to a temporary file outside the repo and pass
+them as `"$(cat <file>)"`. Typed straight inside double quotes, the shell runs
+anything in backticks and expands `$`.
+
+- Create: `short create --title "..." --state <id> --type bug|feature|chore --description "$(cat <file>)"`.
+  `short create -I` prints nothing on success, so check with a
+  search.
+- Read: `short story <id>`. Open in the browser with `--open`.
+- Update a description: `short story <id> -d "$(cat <file>)"`. Add a comment:
+  `short story <id> -c "$(cat <file>)"`.
+- Epics: `short epic view <id>`, `short epic comments <id>` and
+  `short epic update <id> -d "$(cat <file>)"`.
 - Search by column: `short search -s <state-id>`. zsh does not split `$vars`
   into words, so list ids inline in loops.
 - Tasks: `short story <id> --task "text"` adds one. `--task-complete "text"`
