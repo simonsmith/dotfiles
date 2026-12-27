@@ -17,12 +17,12 @@ windows:
       root: ~/Sites/readstack/web
       layout: tiled
       panes:
-        - XDEBUG_MODE=debug XDEBUG_TRIGGER=1 php artisan queue:work
-        - XDEBUG_MODE=debug XDEBUG_TRIGGER=1 php artisan serve
+        - php artisan queue:listen --tries=1
+        - XDEBUG_MODE=debug php artisan serve
         - pnpm run dev
         - pnpm run stripe-webhook
   - service:
       root: ~/Sites/readstack/parser-service
       panes:
         - pnpm run dev:debug
-  - ci: watch-deploy
+  - ai: CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1 claude --add-dir ~/Sites/readstack-parser
