@@ -250,6 +250,10 @@ require("kanso").setup({
     dark = "ink",
     light = "pearl",
   },
+  foreground = {
+    dark = "saturated",
+    light = "default",
+  },
   overrides = function(colors)
     local theme = colors.theme
     local bg = theme.ui.bg
