@@ -254,17 +254,82 @@ require("kanso").setup({
     dark = "saturated",
     light = "default",
   },
+  -- flat mid-tones split into layers, strongest first (contrast on each theme's background)
+  colors = {
+    theme = {
+      ink = {
+        ui = { fg = "#e0dcd0" }, -- 13:1
+        syn = {
+          parameter = "#e0dcd0",
+          -- 9:1
+          fun = "#94bce1",
+          type = "#78c6b4",
+          -- 7.5:1
+          keyword = "#b39fd2",
+          statement = "#b39fd2",
+          preproc = "#b39fd2",
+          special2 = "#b39fd2",
+          special3 = "#b39fd2",
+          identifier = "#98a9c4",
+          string = "#8fb27c",
+          number = "#b4a2b5",
+          constant = "#d49c7a",
+          regex = "#d89894",
+          -- 5.5:1
+          operator = "#8c8f94",
+          punct = "#8c8f94",
+          comment = "#8c9198", -- blended down to about 4.7:1 below
+        },
+      },
+      -- pearl's text is already 13.5:1, brackets, operators and comments stay at 4.6:1
+      pearl = {
+        syn = {
+          parameter = "#22262d",
+          -- 7.5:1
+          fun = "#174c8e",
+          type = "#09564d",
+          -- 7:1
+          keyword = "#72319e",
+          statement = "#72319e",
+          preproc = "#72319e",
+          special2 = "#72319e",
+          special3 = "#72319e",
+          identifier = "#43516d",
+          -- 6:1
+          string = "#416518",
+          number = "#9e335d",
+          constant = "#924600",
+          regex = "#a6312d",
+          special1 = "#725714",
+        },
+      },
+    },
+  },
   overrides = function(colors)
     local theme = colors.theme
     local bg = theme.ui.bg
+    local tag = vim.o.background == "light" and "#a52125" or "#f19588"
     return {
+      -- html, vue, blade and jsx tags, kanso leaves these on its muted yellow
+      ["@tag"] = { fg = tag },
+      ["@tag.builtin"] = { fg = tag },
+      ["@tag.attribute"] = { fg = theme.syn.fun },
+      -- vue bound props (:foo) are captured as members, match the other attributes
+      ["@variable.member.vue"] = { fg = theme.syn.fun },
+      -- link text includes its indentation, so an underline spills into it
+      ["@markup.link.label.html"] = { fg = theme.syn.special1 },
+      ["@markup.link.label.vue"] = { fg = theme.syn.special1 },
+      ["@markup.link.label.blade"] = { fg = theme.syn.special1 },
+      ["@markup.link.label.javascript"] = { fg = theme.syn.special1 },
+      ["@markup.link.label.tsx"] = { fg = theme.syn.special1 },
       YankFlash = { bg = theme.ui.bg_search },
       -- kanso draws separators in the background colour, keep splits visible
       WinSeparator = { fg = theme.ui.bg_p2 },
       CursorLine = { bg = blend(theme.ui.bg_p2, bg, 0.7) },
       LineNr = { fg = blend(theme.ui.cursor_line_nr_foreground, bg, 0.6) },
       CursorLineNr = { fg = theme.ui.fg_dim },
-      Comment = { fg = blend(theme.syn.comment, bg, 0.8) },
+      -- pearl's comment colour is too faint to blend
+      Comment = { fg = vim.o.background == "light" and theme.syn.comment or blend(theme.syn.comment, bg, 0.8) },
       SnacksDim = { fg = blend(theme.syn.comment, bg, 0.45) },
       -- lift the yazi popup off the buffer behind it
       YaziFloat = { fg = theme.ui.fg, bg = theme.ui.bg_p1 },
