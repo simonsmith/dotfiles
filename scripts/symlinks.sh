@@ -67,6 +67,7 @@ mkdir "$HOME/.vscode"
 mkdir -p "$HOME/.claude/skills"
 [ ! -e "$HOME/.claude/CLAUDE.md" ] && ln -sfv $(grealpath ../claude/CLAUDE.md) "$HOME/.claude/CLAUDE.md"
 [ ! -e "$HOME/.claude/statusline-command.sh" ] && ln -sfv $(grealpath ../claude/statusline-command.sh) "$HOME/.claude/statusline-command.sh"
+[ ! -e "$HOME/.claude/keybindings.json" ] && ln -sfv $(grealpath ../claude/keybindings.json) "$HOME/.claude/keybindings.json"
 # claude code rewrites settings.json, so merge the status line in instead of linking it
 [ ! -e "$HOME/.claude/settings.json" ] && echo '{}' > "$HOME/.claude/settings.json"
 settings=$(jq -s '.[0] * .[1]' "$HOME/.claude/settings.json" ../claude/statusline.json) && echo "$settings" > "$HOME/.claude/settings.json"
