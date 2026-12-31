@@ -1009,6 +1009,14 @@ end, { range = true })
 -- jsPlugins, so the CLI is used instead. coc keeps handling eslint repos.
 local lint = require("lint")
 local oxlint_config_files = { ".oxlintrc.json", "oxlint.config.ts" }
+local eslint_config_files = {
+  "eslint.config.js",
+  "eslint.config.mjs",
+  "eslint.config.cjs",
+  "eslint.config.ts",
+  "eslint.config.mts",
+  "eslint.config.cts",
+}
 local oxlint_filetypes = {
   javascript = true,
   javascriptreact = true,
@@ -1135,21 +1143,50 @@ local function jump_diagnostic(forward)
   vim.api.nvim_win_set_cursor(0, target)
 end
 
--- run `oxlint --fix` on the file, then reload it (the reload re-lints via BufReadPost)
-local function oxlint_fix(bufnr, root)
+-- the project's own eslint, or nil when root has no eslint config or install
+local function eslint_cmd(root)
+  local binary = root .. "/node_modules/.bin/eslint"
+  if not vim.uv.fs_stat(binary) then
+    return nil
+  end
+  for _, name in ipairs(eslint_config_files) do
+    if vim.uv.fs_stat(root .. "/" .. name) then
+      return binary
+    end
+  end
+end
+
+-- run `eslint --fix` (when the project has it) then `oxlint --fix` on the file, one
+-- at a time as both write to it, then reload it (the reload re-lints via BufReadPost)
+local function lint_fix(bufnr, root)
   vim.cmd("silent update")
   local file = vim.api.nvim_buf_get_name(bufnr)
-  vim.system({ oxlint_cmd(root), "--fix", file }, { cwd = root, text = true }, function(result)
-    vim.schedule(function()
-      -- exit code 1 only means errors remain that oxlint could not fix
-      if result.code > 1 then
-        vim.notify("oxlint --fix failed: " .. (result.stderr or ""), vim.log.levels.ERROR)
-      end
+  local commands = { oxlint_cmd(root) }
+  local eslint = eslint_cmd(root)
+  if eslint then
+    table.insert(commands, 1, eslint)
+  end
+
+  local function run(index)
+    local command = commands[index]
+    if not command then
       if vim.api.nvim_buf_is_valid(bufnr) then
         vim.cmd.checktime(bufnr)
       end
+      return
+    end
+    vim.system({ command, "--fix", file }, { cwd = root, text = true }, function(result)
+      vim.schedule(function()
+        -- exit code 1 only means errors remain that the linter could not fix
+        if result.code > 1 then
+          local name = vim.fs.basename(command)
+          vim.notify(name .. " --fix failed: " .. (result.stderr or ""), vim.log.levels.ERROR)
+        end
+        run(index + 1)
+      end)
     end)
-  end)
+  end
+  run(1)
 end
 
 -- Configure Lualine
@@ -1607,7 +1644,7 @@ local function fix_lint_errors()
   then
     local root = oxlint_root(0)
     if root then
-      oxlint_fix(vim.api.nvim_get_current_buf(), root)
+      lint_fix(vim.api.nvim_get_current_buf(), root)
     else
       vim.cmd("CocCommand eslint.executeAutofix")
     end
