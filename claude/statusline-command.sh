@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Claude Code statusLine
-# Shows (single line): model, context tokens, 5h usage + reset, 7d remaining + reset,
-# time idle since the last turn ended
+# Shows (single line): model, context tokens, time idle since the last
+# turn ended, 5h usage + reset, 7d usage + reset
 
 input=$(cat)
 
@@ -116,7 +116,11 @@ if [ -n "$used_tokens" ]; then
   c=$(awk -v p="${used_pct:-0}" -v t="$used_tokens" -v b="$CYAN" -v y="$YELLOW" -v r="$RED" \
     'BEGIN { if (p >= 80) printf "%s", r; else if (t >= 150000) printf "%s", y; else printf "%s", b }')
   tokens_fmt=$(awk -v t="$used_tokens" 'BEGIN { if (t >= 1000) printf "%.1fk", t / 1000; else printf "%d", t }')
-  parts+=("${DIM}context used${RESET} ${c}${tokens_fmt}${RESET}")
+  parts+=("${DIM}context${RESET} ${c}${tokens_fmt}${RESET}")
+fi
+
+if [ -n "$idle_time" ]; then
+  parts+=("${DIM}idle${RESET} ${idle_time}")
 fi
 
 if [ -n "$five_pct" ]; then
@@ -126,18 +130,11 @@ if [ -n "$five_pct" ]; then
   parts+=("$seg")
 fi
 
-# 7d shows remaining quota rather than used
 if [ -n "$week_pct" ]; then
-  week_left=$(awk -v p="$week_pct" 'BEGIN { l = 100 - p; if (l < 0) l = 0; printf "%.0f", l }')
   c=$(level "$week_pct" "$BLUE")
-  seg="${DIM}7d${RESET} ${c}${week_left}%${RESET} ${DIM}left"
-  [ -n "$week_time" ] && seg+=" - resets ${week_time}"
-  seg+="${RESET}"
+  seg="${DIM}7d${RESET} ${c}$(printf "%.0f" "$week_pct")%${RESET}"
+  [ -n "$week_time" ] && seg+=" ${DIM}resets ${week_time}${RESET}"
   parts+=("$seg")
-fi
-
-if [ -n "$idle_time" ]; then
-  parts+=("${DIM}idle${RESET} ${idle_time}")
 fi
 
 line=""
