@@ -86,6 +86,8 @@ format_idle() {
 }
 
 idle_time=$(format_idle "$(echo "$input" | jq -r '.transcript_path // empty')")
+cache_expires=$(echo "$input" | jq -r '.prompt_cache.expires_at // empty | floor')
+cache_ttl=$(echo "$input" | jq -r '.prompt_cache.ttl // empty')
 
 RESET=$'\033[0m'
 GREEN=$'\033[32m'
@@ -112,15 +114,28 @@ if [ -n "$model" ]; then
 fi
 
 if [ -n "$used_tokens" ]; then
-  # red from 80% of the window, yellow from 150k tokens, cyan otherwise
+  # red from 250k tokens or 80% of the window, yellow from 150k, cyan otherwise
   c=$(awk -v p="${used_pct:-0}" -v t="$used_tokens" -v b="$CYAN" -v y="$YELLOW" -v r="$RED" \
-    'BEGIN { if (p >= 80) printf "%s", r; else if (t >= 150000) printf "%s", y; else printf "%s", b }')
+    'BEGIN { if (t >= 250000 || p >= 80) printf "%s", r; else if (t >= 150000) printf "%s", y; else printf "%s", b }')
   tokens_fmt=$(awk -v t="$used_tokens" 'BEGIN { if (t >= 1000) printf "%.1fk", t / 1000; else printf "%d", t }')
   parts+=("${DIM}context${RESET} ${c}${tokens_fmt}${RESET}")
 fi
 
 if [ -n "$idle_time" ]; then
-  parts+=("${DIM}idle${RESET} ${idle_time}")
+  # yellow when the prompt cache is about to expire (last 10 minutes of a 1h
+  # cache, last minute of a 5m one), red once it has expired
+  c=""
+  if [ -n "$cache_expires" ]; then
+    cache_left=$((cache_expires - $(date +%s)))
+    cache_warn=600
+    [ "$cache_ttl" = "5m" ] && cache_warn=60
+    if [ "$cache_left" -le 0 ]; then
+      c="$RED"
+    elif [ "$cache_left" -le "$cache_warn" ]; then
+      c="$YELLOW"
+    fi
+  fi
+  parts+=("${DIM}idle${RESET} ${c}${idle_time}${RESET}")
 fi
 
 if [ -n "$five_pct" ]; then
