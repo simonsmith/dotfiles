@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Claude Code statusLine
-# Shows (single line): model, context tokens, 5h usage + reset, 7d remaining + reset
+# Shows (single line): model, context tokens, 5h usage + reset, 7d remaining + reset,
+# time idle since the last turn ended
 
 input=$(cat)
 
@@ -54,6 +55,38 @@ format_reset() {
 five_time=$(format_reset "$five_reset" "+%H:%M")
 week_time=$(format_reset "$week_reset" "+%a %H:%M")
 
+# --- Idle time ---
+# the input has no idle field, so read the end of the transcript. prints the
+# time since the last turn ended or was interrupted, or nothing while a turn is
+# running. built-in slash commands and subagent messages don't count.
+format_idle() {
+  local transcript="$1" seconds
+
+  [ -f "$transcript" ] || return
+
+  seconds=$(tail -c 1000000 "$transcript" | grep -E '"type":"(user|assistant)"' | jq -Rrn '
+    def text: .message.content | if type == "array" then (map(.text? // "") | join("")) else (. // "") end;
+    [inputs | fromjson? | select(.type == "user" or .type == "assistant")
+      | select((.isMeta or .isSidechain) | not)
+      | select(text | test("^<(command-name|local-command)") | not)]
+    | last // empty
+    | select(if .type == "assistant" then .message.stop_reason != "tool_use" and .message.stop_reason != null
+             else (text | startswith("[Request interrupted")) end)
+    | now - (.timestamp | sub("\\.[0-9]+Z$"; "Z") | fromdate) | floor' 2>/dev/null)
+
+  [ -z "$seconds" ] && return
+
+  if [ "$seconds" -lt 60 ]; then
+    echo "<1m"
+  elif [ "$seconds" -lt 3600 ]; then
+    echo "$((seconds / 60))m"
+  else
+    echo "$((seconds / 3600))h $((seconds % 3600 / 60))m"
+  fi
+}
+
+idle_time=$(format_idle "$(echo "$input" | jq -r '.transcript_path // empty')")
+
 RESET=$'\033[0m'
 GREEN=$'\033[32m'
 MAGENTA=$'\033[35m'
@@ -101,6 +134,10 @@ if [ -n "$week_pct" ]; then
   [ -n "$week_time" ] && seg+=" - resets ${week_time}"
   seg+="${RESET}"
   parts+=("$seg")
+fi
+
+if [ -n "$idle_time" ]; then
+  parts+=("${DIM}idle${RESET} ${idle_time}")
 fi
 
 line=""

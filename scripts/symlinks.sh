@@ -67,6 +67,9 @@ mkdir "$HOME/.vscode"
 mkdir -p "$HOME/.claude/skills"
 [ ! -e "$HOME/.claude/CLAUDE.md" ] && ln -sfv $(grealpath ../claude/CLAUDE.md) "$HOME/.claude/CLAUDE.md"
 [ ! -e "$HOME/.claude/statusline-command.sh" ] && ln -sfv $(grealpath ../claude/statusline-command.sh) "$HOME/.claude/statusline-command.sh"
+# claude code rewrites settings.json, so merge the status line in instead of linking it
+[ ! -e "$HOME/.claude/settings.json" ] && echo '{}' > "$HOME/.claude/settings.json"
+settings=$(jq -s '.[0] * .[1]' "$HOME/.claude/settings.json" ../claude/statusline.json) && echo "$settings" > "$HOME/.claude/settings.json"
 # link each skill on its own so claude.ai synced skills stay out of the repo
 for skill in ../claude/skills/*; do
   [ ! -e "$HOME/.claude/skills/$(basename $skill)" ] && ln -sfv $(grealpath $skill) "$HOME/.claude/skills/$(basename $skill)"
