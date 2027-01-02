@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# start an android emulator, or reuse it if it is running, then open the local
+# dev site in its browser. forwards the laravel and vite ports so localhost in
+# the emulator reaches this mac. vite must run with --host localhost
+#
+# usage: android-sim [avd-name]
+set -euo pipefail
+
+avd="${1:-Pixel_7_Android_15}"
+url=http://localhost:8000
+ports=(8000 5173)
+boot_timeout=180
+log="${TMPDIR:-/tmp}/android-sim-$avd.log"
+
+# print the adb serial of the running emulator for this avd, if there is one
+find_serial() {
+  local serial name
+  for serial in $(adb devices | awk '/^emulator-.*device$/ {print $1}'); do
+    name=$(adb -s "$serial" emu avd name 2>/dev/null | head -n 1 | tr -d '\r') || true
+    if [ "$name" = "$avd" ]; then
+      echo "$serial"
+      return
+    fi
+  done
+}
+
+avds=$(emulator -list-avds | grep -v '^INFO')
+if ! grep -qxF -- "$avd" <<<"$avds"; then
+  printf 'unknown device: %s\n\navailable:\n%s\n' "$avd" "$avds" >&2
+  exit 1
+fi
+
+serial=$(find_serial)
+pid=
+if [ -z "$serial" ]; then
+  echo "starting $avd"
+  nohup emulator -avd "$avd" >"$log" 2>&1 </dev/null &
+  pid=$!
+fi
+
+# adb sees the device before android has finished booting
+deadline=$((SECONDS + boot_timeout))
+until [ -n "$serial" ] &&
+  [ "$(adb -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do
+  if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then
+    echo "emulator exited, see $log" >&2
+    exit 1
+  fi
+  if [ "$SECONDS" -ge "$deadline" ]; then
+    echo "$avd did not boot within ${boot_timeout}s, see $log" >&2
+    exit 1
+  fi
+  sleep 1
+  [ -n "$serial" ] || serial=$(find_serial)
+done
+
+for port in "${ports[@]}"; do
+  adb -s "$serial" reverse "tcp:$port" "tcp:$port" >/dev/null
+done
+
+adb -s "$serial" shell am start -a android.intent.action.VIEW -d "$url" >/dev/null
+echo "$avd ready at $url"

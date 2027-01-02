@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# start an ios simulator, or reuse it if it is running, then open the local dev
+# site in safari. the simulator shares this mac's network, so localhost works
+# without forwarding ports
+#
+# usage: ios-sim [device-name]
+set -euo pipefail
+
+device="${1:-iPhone 15 Pro}"
+url=http://localhost:8000
+
+devices=$(xcrun simctl list devices available)
+if ! grep -qF -- "    $device (" <<<"$devices"; then
+  printf 'unknown device: %s\n\n%s\n' "$device" "$devices" >&2
+  exit 1
+fi
+
+# -b boots the device if needed, then waits until it is ready
+xcrun simctl bootstatus "$device" -b >/dev/null
+open -a Simulator
+xcrun simctl openurl "$device" "$url"
+echo "$device ready at $url"
